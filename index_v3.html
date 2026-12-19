@@ -1,0 +1,132 @@
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mini Automatic Car Wash V3 • PLC Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#162c46;font:14px Arial,Tahoma,sans-serif}header,section,nav,.row,.line{display:flex;align-items:center;gap:8px}header{background:#122945;color:white;padding:18px 3%;gap:15px}header strong{font-size:clamp(16px,2vw,24px)}small,.micro{font: bold 11px monospace;letter-spacing:1px;color:#607891}header small{color:#80dfdb;display:block;margin-bottom:4px}header b{margin-left:auto;font: bold 23px monospace;white-space:nowrap}.mark{font-size:26px;background:#22c5b1;color:#122945;padding:9px;border-radius:10px}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin:18px auto;width:96%;max-width:1600px}article,aside{border-radius:16px;background:white;overflow:hidden;border:1px solid #d6dfe9;box-shadow:0 4px 15px #20345106}article{align-self:start}#scene{position:relative;background:radial-gradient(ellipse at 55% 45%,white,#dce6ef);height:clamp(380px,42vw,680px)}canvas{width:100%;height:100%;cursor:grab;touch-action:none}#note,.hint{position:absolute;left:16px;top:15px;pointer-events:none}#note{background:#fffE;border:1px solid #d7e3ed;padding:10px 14px;border-radius:10px;font-weight:bold}#note small{display:block;color:#008978;margin-bottom:5px}.hint{bottom:12px;top:auto;color:#4a637b;font-size:12px}button,select{background:white;border:1px solid #d7e0e8;border-radius:8px;font:inherit;color:inherit;padding:8px 10px;cursor:pointer}button:hover{filter:brightness(.93)}button:disabled{opacity:.45;cursor:default}nav{flex-wrap:wrap;padding:12px;border-bottom:1px solid #edf1f6;font-size:12px}nav label{margin-left:auto}input{accent-color:#008875}section{padding:16px;display:block}.row{justify-content:space-between;flex-wrap:wrap}.track{width:100%;margin:15px 0}#steps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#steps button{font-size:12px;background:#eef3f8;border:0;padding:9px 2px}#steps .now,.active,#start{background:#007e70!important;color:white}.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:9px;background:#f6f9fc;gap:4px}.tabs button{font-size:13px;padding:9px 2px;border:0}.lamps,.keys{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:12px 0 18px}.keys{grid-template-columns:1fr 1fr}.keys button{font-weight:bold;padding:13px 4px}.lamp{text-align:center;border-radius:9px;background:#eff4f8;padding:10px 0;font:bold 11px monospace}.lamp i{display:block;margin:0 auto 7px;border:3px solid #435264;border-radius:50%;width:24px;height:24px;background:#95a6b5}#est{background:#b52336;color:white}#msg{background:#e3f6f1;padding:12px;color:#106d64;border-radius:9px;line-height:1.6}#msg.error{background:#ffe8e6;color:#ae1728}.line{padding:8px 0;border-bottom:1px solid #edf1f6;font-size:13px}.line span{margin-left:auto;font:bold 11px monospace;color:#657689;background:#edf2f6;padding:4px 7px;border-radius:5px}.line .on{color:#006d5b;background:#b6f5e1}aside{align-self:start}#io{max-height:510px;overflow:auto}.line b{color:#1c679d;font: bold 12px monospace}.wide{width:100%;margin:6px 0;text-align:left;padding:12px}p,footer{font-size:12px;color:#5b7288;line-height:1.7}footer{width:96%;margin:0 auto 20px}hr{border:0;border-top:1px solid #e2e9f0;margin:16px 0}#alert{color:#ae1728;font-weight:bold}h3{margin:0 0 10px} @media(max-width:900px){main{grid-template-columns:1fr}#scene{height:52vw;min-height:300px}.lamps{grid-template-columns:repeat(6,1fr);gap:3px}.lamp{font-size:10px}.keys{grid-template-columns:repeat(4,1fr)}header{gap:8px}.mark{display:none}header b{font-size:17px}#steps button{font-size:10px}nav{gap:4px}nav button{padding:7px}section{padding:12px}}
+</style>
+<header><div class=mark>ᐅ</div><div><small>PLC LAB &nbsp; / &nbsp; SIMULATOR &nbsp; V3</small><strong>Mini Automatic Car Wash</strong></div><b id=count></b></header>
+<main><article><div id=scene><canvas id=cv></canvas><div id=note></div><div class=hint>ลากหมุน 360° · เลื่อนหรือจีบเพื่อซูม</div></div>
+<nav id=views></nav>
+<section><div class=row><b>ลำดับการทำงาน</b><small id=clock></small><select id=speed><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
+<input class=track id=seek type=range min=0 max=45 step=.01 value=0><div id=steps></div>
+<p>เลื่อนแถบเวลาหรือเลือกขั้นตอนเพื่อดูตัวอย่างโดยไม่เพิ่มยอด C0</p></section></article>
+<aside><div class=tabs id=tabs></div><section>
+<div id=control><div class=row><b>แผงควบคุม</b><small>A2AS(S1)</small></div><div class=lamps id=lamps></div></div>
+<div id=msg></div><div class=keys><button id=start>▶ START</button><button id=stop>Ⅱ STOP</button><button id=reset>↻ RESET</button><button id=est>E-STOP</button></div>
+<div id=monitor hidden><div class=row><button id=ins>Input · 16</button><button id=outs>Output · 16</button></div><div id=io></div><p>หมายเลขช่องเป็นลำดับในแบบจำลอง ยังไม่ได้กำหนด Address ของแร็กจริง</p></div>
+<div id=tests hidden><h3>ทดสอบความผิดปกติ</h3><p>เลือกเหตุการณ์เพื่อเริ่มการทดสอบแยก ไม่เพิ่มจำนวนรอบ</p><div id=cases></div></div>
+<div id=overview></div><hr><div class=row><small>COUNTER · C0</small><button id=clear>ล้างจำนวนรอบ</button></div>
+<p>กด RESET เพื่อคืนรถที่ทางเข้าโดยคงยอดเดิม การทดสอบ 3 รอบใช้รถคันเดียวและนำรถกลับด้วยมือ</p>
+<details><summary>รายการอุปกรณ์ V3</summary><div id=bom></div></details></section></aside></main>
+<footer>แบบจำลองเพื่อการศึกษา • เวลาและสัญญาณจำลองในเบราว์เซอร์ ไม่เชื่อมต่อ PLC จริง • ไม่มีการใช้น้ำหรือโฟมจริง</footer>
+<script>
+const $=id=>document.getElementById(id),cl=x=>Math.max(0,Math.min(1,x)),P=Math.PI,{sin,cos}=Math;
+let t=0,run=false,n=0,preview=false,err='',test=-1,tab=0,out=false,key=-1,until=0;
+const seq=[[0,'นำรถเข้าสถานีแรก',0],[3,'จำลองฉีดน้ำ',1],[8,'จำลองฉีดโฟม · LED ขาว',2],[13,'เคลื่อนเข้าห้องแปรง',2],[17,'ปิดประตูเข้า',3],[19,'แปรงข้างหมุนสวนทางกัน',3],[29,'เปิดประตูออก',3],[31,'เคลื่อนไปยังพัดลม',3],[35,'ปิดประตูออกและเปิดประตูเข้า',4],[37,'เป่าลม',4],[42,'เคลื่อนไป S5',4],[45,'ถึงทางออก',5]];
+const names=['ทางเข้า','ปั๊มน้ำ','ปั๊มโฟม','แปรงคู่','เป่าลม','ทางออก'],lam=['RUN','WASH','BRUSH','DRY','END','FAULT'],inks=['#ffbf15','#259bff','#ff7615','#ffffff','#13d994','#fc3545'];
+const inputs=['S1 รถทางเข้า','S2 รถใต้หัวฉีด','S3 รถในห้องแปรง','S4 รถใต้พัดลม','S5 รถทางออก','S6 พัลส์ลูกกลิ้ง','S7 ประตูเข้าเปิดสุด','S8 ประตูเข้าปิดสุด','S9 ประตูออกเปิดสุด','S10 ประตูออกปิดสุด','S11 ช่องประตูเข้า','S12 ช่องประตูออก','START','STOP','RESET','E-STOP Feedback'],outputs=['มอเตอร์สายพาน','ปั๊มน้ำจำลอง','ปั๊มโฟม + LED','แปรงคู่','พัดลมคู่','เปิดประตูเข้า','ปิดประตูเข้า','เปิดประตูออก','ปิดประตูออก',...lam,'Buzzer'];
+const faults=['S6 ขาดพัลส์ลูกกลิ้ง','รถไม่ถึง S3 ตามเวลา','S8 ประตูเข้าไม่ปิดสุด','S11 มีสิ่งกีดขวางทางเข้า','S12 มีสิ่งกีดขวางทางออก'],limits=[2,16.9,18.9,17,35];
+function read(){
+let idx=seq.findLastIndex(r=>r[0]<=t),stage=seq[idx],x=-346+116*cl(t/3)+230*cl((t-13)/4)+230*cl((t-31)/4)+116*cl((t-42)/3),a=1-cl((t-17)/2)+cl((t-35)/2),b=cl((t-29)/2)-cl((t-35)/2);
+if(test==0)x=-346;if(test==1)x=Math.min(-165,x);if(test==2)a=Math.max(a,.55);
+let v=run&&!err,m=[v&&[0,3,7,10].includes(idx),v&&idx==1,v&&idx==2,v&&idx==5&&a===0&&b===0,v&&idx==9,v&&idx==8,v&&idx==4,v&&idx==6,v&&idx==8],lights=[v,m[1]||m[2],m[3],m[4],t==45&&!err,!!err];
+let s=[Math.abs(x+346)<45,Math.abs(x+230)<45,Math.abs(x)<45,Math.abs(x-230)<45,x>=346,m[0]&&test!==0&&Math.floor(t*5)%2==0,a===1,a===0,b===1,b===0,Math.abs(x+111)<53||test==3&&t>=17,Math.abs(x-111)<53||test==4&&t>=35,...[0,1,2].map(i=>i==key&&performance.now()<until),err==='Emergency Stop'];
+return {s,m,x,a,b,lights,y:[...m,...lights,!!err],stage,idx}}
+function tick(dt){if(!run)return;t=Math.min(45,t+dt);if(test>=0&&t>=limits[test]){t=limits[test];err=faults[test];run=false}if(t===45){run=false;if(!preview)n++}}
+function home(){run=false;t=0;err='';test=-1;preview=false}
+function press(i){key=i;until=performance.now()+400}
+$('start').onclick=()=>{if(err)return;press(0);if(t==45){home();return}run=true};
+$('stop').onclick=()=>{press(1);run=false};$('reset').onclick=()=>{press(2);home()};$('est').onclick=()=>{err='Emergency Stop';run=false};$('clear').onclick=()=>{if(!run)n=0};
+function scrub(v){if(err)return;home();preview=v>0;t=v}
+$('seek').oninput=e=>scrub(+e.target.value);
+function buttons(id,arr,fn){arr.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>fn(i);$(id).append(b)})}
+buttons('steps',names,i=>scrub([0,3,8,19,37,45][i]));
+buttons('cases',faults,i=>{if(err)return;home();test=i;preview=true;t=[0,13,17,16,34][i];run=true});
+for(let b of $('cases').children)b.className='wide';
+buttons('tabs',['ควบคุม','I/O · 32','ทดสอบ Fault'],i=>{tab=i;ui()});
+$('ins').onclick=()=>out=false;$('outs').onclick=()=>out=true;
+$('lamps').innerHTML=lam.map((v,i)=>'<div class=lamp><i id=l'+i+'></i>'+v+'</div>').join('');
+$('bom').innerHTML=['Photoelectric × 7 ชุด','Inductive × 1','Limit Switch × 4','มอเตอร์สายพาน × 1','มอเตอร์ปั๊มจำลอง × 2','LED โฟม × 1 ชุด','แปรงแนวตั้งและมอเตอร์ × 2','ประตูยกพร้อมมอเตอร์ × 2','พัดลม × 2','แผงอะคริลิค + PLC + รีเลย์','ปุ่ม 4 ตัว · ไฟ 6 ดวง · Buzzer'].map(x=>'<p>'+x+'</p>').join('');
+function ui(){
+let {s,m,x,a,b,lights,y,stage,idx}=read(),mode=err?'FAULT':t===45?'COMPLETE':run?'RUN':t?'PAUSE':'READY';
+$('count').textContent='C0 · '+String(n).padStart(3,'0');$('clock').textContent=t.toFixed(1)+' / 45 s';$('seek').value=t;$('seek').disabled=!!err;$('start').disabled=run||!!err;$('clear').disabled=run;$('start').textContent=t===45?'↶ คืนรถ':t?'▶ ทำต่อ':'▶ START';
+$('note').innerHTML='<small>'+mode+(preview?' · DEMO':'')+'</small>'+(err||(!run&&!t?'พร้อมเริ่มรอบใหม่':stage[1]));
+$('msg').className=err?'error':'';$('msg').textContent=err?err+' • กด RESET เพื่อแก้ไข':t===45?(preview?'จบตัวอย่าง ไม่เพิ่มรอบ':'ผ่านแล้ว '+n+' รอบ')+' · กดคืนรถเพื่อเริ่มใหม่':test>=0?'กำลังทดสอบ '+faults[test]:(!t&&!run?'รถพร้อมที่ S1 กด START เพื่อเริ่ม':stage[1]+' · เหลือ '+(seq[idx+1][0]-t).toFixed(1)+' วินาที')+(preview?' (ไม่นับรอบ)':'');
+for(let i=0;i<6;i++){let l=$('l'+i);l.style.background=lights[i]?inks[i]:'#98aab9';l.style.boxShadow=lights[i]?'0 0 12px '+inks[i]:'none';$('steps').children[i].className=stage[2]===i?'now':''}
+for(let i=0;i<3;i++)$('tabs').children[i].className=i===tab?'active':'';
+$('control').hidden=tab!==0;$('monitor').hidden=tab!==1;$('tests').hidden=tab!==2;$('overview').hidden=tab!==0;
+$('ins').className=!out?'active':'';$('outs').className=out?'active':'';
+let line=(v,on)=>'<div class=line>'+v+'<span class="'+(on?'on':'')+'">'+(on?'ON':'OFF')+'</span></div>';
+if(tab==1){let html=(out?outputs:inputs).map((v,i)=>line('<b>'+(out?'DO':'DI')+String(i+1).padStart(2,0)+'</b> '+v,(out?y:s)[i])).join('');if($('io').innerHTML!==html)$('io').innerHTML=html}
+let door=q=>q===1?'เปิดสุด':q===0?'ปิดสุด':Math.round(q*100)+'%';
+$('overview').innerHTML=outputs.slice(0,5).map((v,i)=>line(v,m[i])).join('')+'<p>ประตูเข้า '+door(a)+'　 /　 ประตูออก '+door(b)+'</p>'
+}
+const cv=$('cv'),g=cv.getContext('2d');let W,H,rot,el,zoom,fx,fy,show=false;
+function camera(i){[rot,el,zoom,fx,fy]=[[-.35,.37,1,-117,138],[0,.04,1,-117,138],[0,1.565,1,-117,110],[-.32,.25,2.6,-226,140],[-1.05,.27,2.4,0,158],[.3,.74,2.7,230,133],[.15,.14,2.55,-572,163]][i]}
+camera(0);buttons('views',['ภาพรวม','หน้า','บน','น้ำ + โฟม','แปรง','พัดลม','PLC','−','＋'],i=>i<7?camera(i):scaleBy(i==7?.8:1.25));$('views').insertAdjacentHTML('beforeend','<label><input type=checkbox id=tags> S1–S12</label>');
+function scaleBy(k){zoom=Math.min(5,Math.max(.45,zoom*k))}
+let ptr=new Map(),len=()=>{let [p,q]=ptr.values();return Math.hypot(p[0]-q[0],p[1]-q[1])};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{let p=ptr.get(e.pointerId);if(!p)return;let d=ptr.size===2?len():0;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(d)scaleBy(len()/d);else{rot+=(e.clientX-p[0])*.009;el=Math.max(-.15,Math.min(1.566,el+(e.clientY-p[1])*.009))}};
+cv.onpointercancel=cv.onpointerup=e=>ptr.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-e.deltaY*.001))};cv.ondblclick=()=>camera(0);
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let k=Math.min(devicePixelRatio,2);cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0)}).observe(cv);
+let faces,labels,K,C,S,U,V;
+function proj(x,y,z){x-=fx;y-=fy;let h=z*C-x*S;return [W*.5+(x*C+z*S)*K,H*.52+(h*V-y*U)*K,h*U+y*V]}
+function face(p,c,k=1,o=1){let r=p.map(v=>proj(...v)),v=parseInt(c.slice(1),16);faces.push([r.reduce((a,b)=>a+b[2],0)/r.length,r,'rgb('+[v>>16,v>>8&255,v&255].map(m=>Math.round(m*k))+')',o])}
+function box(x,y,z,w,h,d,c,o=1){
+let p=[];for(let i=0;i<8;i++)p.push([x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?d:-d)/2]);
+function f(a,b,c1,d,k){face([p[a],p[b],p[c1],p[d]],c,k,o)}
+V>0?f(2,3,7,6,1.14):f(0,1,5,4,.65);S>0?f(0,2,6,4,.73):f(1,3,7,5,.81);C>0?f(4,5,7,6,1):f(0,1,3,2,.86)}
+function cyl(x,y,z,r,l,ax,c,an=0,str=false,num=16){
+let p=[],q=[],a;for(let i=0;i<num;i++){a=i*2*P/num+an;let u=r*cos(a),v=r*sin(a);for(let h of [-l/2,l/2])(h>0?q:p).push(ax==1?[x+u,y+h,z+v]:ax==2?[x+u,y+v,z+h]:[x+h,y+u,z+v])}
+for(let i=0;i<num;i++){let j=(i+1)%num;a=(i+.5)*2*P/num+an;let b=cos(a),d=sin(a);if((ax===1?-S*U*b+C*U*d:ax===2?-S*U*b+V*d:V*b+C*U*d)>0)face([p[i],p[j],q[j],q[i]],str&&i%4===0?'#67b5ff':c,.86+.26*(ax===1?d:d*.45+b*.55))}
+face((ax==1?V:ax==2?C:-S)>0?q:p,c,ax===1?1.15:1)}
+const steel='#aabbca',dark='#35495e',silver='#d1deea',glass='#7acdeb',red='#df263c',blue='#165cd3';
+function draw(){
+if(!W)return;let {s,m,x,a,b,lights}=read();faces=[];labels=[];K=Math.min(W/1190,H/490)*zoom;C=cos(rot);S=sin(rot);U=cos(el);V=sin(el);
+g.clearRect(0,0,W,H);
+for(let i=-22;i<=22;i++)for(let j=0;j<2;j++){let a=proj(j?-2000:i*55,-12,j?i*55:-2000),b=proj(j?2000:i*55,-12,j?i*55:2000);g.beginPath();g.moveTo(...a.slice(0,2));g.lineTo(...b.slice(0,2));g.strokeStyle='#6c90a520';g.lineWidth=.65;g.stroke()}
+for(let [x,w] of [[0,455],[-572,150]]){let p=proj(x,0,0);g.save();g.translate(p[0],p[1]);g.scale(K,K*Math.max(.1,V));g.rotate(-rot);g.fillStyle='#27425b20';g.beginPath();g.ellipse(0,0,w,153,0,0,P*2);g.fill();g.restore()}
+function post(x,z,h,y=18){box(x,y+h/2,z,10,h,10,steel);box(x,y+h/2,z+5.5,3,h,1,'#7790a6')}
+function rotor(x,y,z,r,angle,fan=false){let ax=fan?1:2;cyl(x,y,z,r,5,ax,dark);for(let j=0;j<7;j++){let a=angle+j*P*2/7;face([[.12,0],[.9,.06],[.88,.59],[.24,.38]].map(([q,u])=>{let f=r*q*cos(a+u),h=r*q*sin(a+u);return fan?[x+f,y+4,z+h]:[x+f,y+h,z+4]}),fan?'#9eb6c9':x<-230?'#1bbfff':'#fff9e9')}cyl(x,y+(fan?6:0),z+(fan?0:6),r*.23,7,ax,silver)}
+for(let i=-8;i<=8;i++){box(i*50,12,0,50,15,269,'#667e92');box(i*50,21,127,50,2,4,'#fbc331')}
+for(let z of [-67,67]){for(let i=-7;i<=7;i++)box(i*52,53,z,52,28,9,steel);for(let j of [-373,-247,-110,0,110,247,373]){post(j,z,32);cyl(j,55,z+6,4,5,2,dark)}}
+for(let i of [-388,388])cyl(i,55,0,19,134,2,steel);
+for(let i=0;i<26;i++)box(-375+i*30,69,0,30,10,120,'#169263');
+let travel=test===0?0:x+346;
+for(let i=0;i<20;i++)box(-385+(39*i+travel)%780,75,0,1,1,118,'#6ec7a3');
+cyl(-386,54,97,16,46,2,dark);cyl(-386,54,123,12,7,2,steel);
+cyl(388,55,77,14,7,2,dark);box(388+10*cos(travel/19),55+10*sin(travel/19),82,6,6,4,silver);
+for(let h of [-684,-460]){post(h,0,307);box(h,12,0,15,13,150,steel)}
+for(let i=0;i<4;i++)box(-650+i*52,171,0,52,303,5,glass,.22);
+for(let h of [21,322])box(-572,h,0,231,9,13,steel);
+inks.forEach((c,i)=>{let x=-655+i*32;cyl(x,293,10,13,10,2,dark);cyl(x,293,19,10,9,2,c);if(lights[i])cyl(x,293,25,7,3,2,'#fffedf')});
+for(let i=0;i<4;i++){let x=-637+i*42;cyl(x,254,10,i===3?16:12,10,2,i===3?'#ffc733':dark);cyl(x,254,22,i===3?12:9,12,2,['#0cb788',red,blue,red][i])}
+for(let h of [229,126,53])box(-572,h,10,208,9,13,steel);
+box(-648,180,23,38,68,32,'#c8c4b9');for(let i=0;i<7;i++)box(-648,160+i*7,40,27,2,2,dark);
+for(let i=0;i<5;i++){let u=-608+i*29;box(u,180,25,28,76,32,i?dark:silver);box(u,192,43,22,24,3,'#22394c');for(let j=0;j<4;j++)box(u-8+j*5,211,44,3,3,3,s[(i*4+j)%12]?'#42efbc':'#7992a7')}
+for(let i=0;i<10;i++){let u=-656+i*19;box(u,91,18,16,43,24,steel);box(u,96,32,12,14,4,i<3?blue:'#e9b049');box(u,60,14,3,21,3,i%2?red:blue)}
+for(let h of [-302,-158,186,274])for(let z of [-82,82])post(h,z,212);
+for(let u of [-230,230])for(let z of [-82,82])box(u,227,z,u<0?154:98,10,10,steel);
+for(let i=0;i<2;i++){let u=-264+i*68;box(u,189,0,16,10,170,silver);cyl(u,165,0,5,140,2,i?silver:blue);
+for(let z of [-43,0,43]){cyl(u,156,z,6,13,1,dark);cyl(u,148,z,7,4,1,i&&m[2]?'#ffffff':steel);if(i&&m[2]){for(let v of [-1,1])face([[u-5,146,z],[u+5,146,z],[u+18,86,z+v*9],[u-18,86,z+v*9]],'#fffde3',1,.66)}}
+box(u,57,102,61,60,38,glass,.24);cyl(u,57,105,24,28,2,steel);rotor(u,57,124,22,Math.max(0,Math.min(5,t-3-5*i))*7);box(u-23,106,96,5,95,6,i?silver:blue);
+box(230,199,i?39:-39,78,12,75,dark);rotor(230,208,i?39:-39,33,cl((t-37)/5)*70,true);for(let j=-2;j<=2;j++)box(230+j*11,217,i?39:-39,1.5,2,59,silver)}
+for(let u of [-111,111]){for(let z of [-85,85])post(u,z,260);box(u,279,0,14,10,183,steel);cyl(u,296,0,12,25,1,dark);cyl(u,241,0,4,70,1,'#ceaa69');
+let y=78+(u<0?a:b)*101;for(let z of [-73,73])box(u,y+47,z,8,96,6,steel);
+for(let h of [y,y+94])box(u,h,0,7,6,150,steel);box(u,y+47,0,4,94,145,glass,.18)}
+for(let z of [-85,85]){box(0,225,z,231,10,9,steel);box(0,79,z,230,8,9,steel);for(let i=0;i<5;i++)box(i*44-88,150,z,44,142,2,glass,.11)}
+for(let z of [-51,51]){box(0,225,z,226,9,16,steel);cyl(0,207,z,14,30,1,dark);cyl(0,141,z,5,121,1,steel);for(let j=0;j<11;j++)cyl(0,84+j*9,z,26,9,1,j%2?blue:'#1676d8',cl((t-19)/10)*35*Math.sign(z)+j*.095,true)}
+box(x,96,0,102,20,48,red);box(x,108,0,98,8,46,'#f4334b');box(x-7,121,0,52,20,41,'#23455f');box(x-7,133,0,51,5,44,red);
+for(let i of [-1,1]){face([[x-7+i*26,132,-20],[x-7+i*26,132,20],[x-7+i*39,111,20],[x-7+i*39,111,-20]],'#699db7');face([[x-46,110,i*21],[x-33,132,i*21],[x+19,132,i*21],[x+32,110,i*21]],'#22495e');box(x-6,121,i*22,3,22,2,red);
+for(let dx of [-32,32]){cyl(x+dx,87,i*24,12,8,2,'#192839');cyl(x+dx,87,i*29,7,3,2,silver);cyl(x+dx,87,i*31,3,3,2,dark)}
+box(x+51,100,i*16,4,6,12,'#fff9dc');box(x-51,100,i*16,4,6,12,'#9d2536')}
+box(x+52,93,0,3,6,23,dark);
+function sensor(i,u,h,z){box(u,h,z,13,18,11,i===5?blue:i>=6&&i<10?red:'#ffc324');box(u,h,z+6,8,11,2,s[i]?'#09f09a':dark);labels.push([u,h+13,z,i])}
+;[-346,-230,0,230,346].forEach((u,i)=>{post(u,79,76);sensor(i,u,100,80)});
+sensor(5,386,55,103);sensor(6,-111,272,91);sensor(7,-111,79,91);sensor(8,111,272,91);sensor(9,111,79,91);sensor(10,-111,104,-86);sensor(11,111,104,-86);
+faces.sort((a,b)=>a[0]-b[0]);for(let [,p,c,o] of faces){g.globalAlpha=o;g.fillStyle=c;g.beginPath();for(let [u,v] of p)g.lineTo(u,v);g.closePath();g.fill();g.lineWidth=.5;g.strokeStyle=c;g.stroke()}g.globalAlpha=1;
+if($('tags').checked||tab===1){let used=[];for(let [u,v,z,i] of labels){let [l,h]=proj(u,v,z),y=h-12;while(used.some(([a,b])=>Math.abs(l-a)<32&&Math.abs(y-b)<20))y-=20;used.push([l,y]);g.strokeStyle='#385878';g.beginPath();g.moveTo(l,h);g.lineTo(l,y);g.stroke();g.fillStyle=s[i]?'#008368':'#233f5c';g.beginPath();g.roundRect(l-15,y-9,30,18,5);g.fill();g.fillStyle='white';g.font='bold 11px Arial';g.textAlign='center';g.fillText('S'+(i+1),l,y+4)}}
+}
+let last=performance.now(),prev='',stamp=0;
+function frame(now){tick(Math.min(.2,(now-last)/1000)*Number($('speed').value));last=now;let id=[W,H,rot,el,zoom,fx,t,run,tab,err,$('tags').checked,test].join();if(id!==prev){draw();prev=id}if(now-stamp>65){ui();stamp=now}requestAnimationFrame(frame)}
+ui();requestAnimationFrame(frame)
+</script></html>
