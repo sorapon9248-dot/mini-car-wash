@@ -1,286 +1,132 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang=th><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mini Automatic Car Wash V3 • PLC Lab</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#153344;font-family:Tahoma,Arial,sans-serif;font-size:13px}button,select{font:inherit;cursor:pointer;border:1px solid #d5e1e5;background:white;border-radius:8px;padding:9px 12px;color:#19394b;transition:.15s}button:hover{background:#e4f3f0}button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:default}header{background:#102f40;color:white;padding:18px 23px;display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:21px;margin:5px 0;letter-spacing:-.5px}.eyebrow{font-size:10px;letter-spacing:2.5px;color:#6cd9c8;font-weight:bold}.sub{font-size:11px;color:#adc4cf}.badge{background:#234859;border:1px solid #3a5a69;border-radius:8px;padding:10px 15px;text-align:center;white-space:nowrap}.badge b{font-size:23px;color:#91efcf;display:block;font-family:monospace}.main{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:13px;padding:13px;max-width:1600px;margin:auto}.card{background:white;border:1px solid #d9e4e8;border-radius:14px;overflow:hidden}.viewport{position:relative;min-height:410px;height:clamp(410px,54vw,650px);background:radial-gradient(ellipse at 50% 45%,#f9fcfd,#dce8ed);overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.hud{position:absolute;left:13px;top:13px;background:#153748e8;color:white;padding:9px 13px;border-radius:8px;pointer-events:none;max-width:75%}.hud small{display:block;font-size:10px;color:#a9d6df;margin-bottom:4px}.hud b{font-size:13px}.live{position:absolute;right:12px;top:15px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:bold;color:#52717d}.dot{height:8px;width:8px;background:#94a3b8;border-radius:50%;display:inline-block}.viewhint{position:absolute;bottom:10px;left:12px;font-size:10px;color:#55717e;pointer-events:none}.tools{padding:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid #e5edef}.tools button{font-size:11px;padding:8px 10px}.tools .on,.tab.on,.speed.on{background:#0e786d;color:white;border-color:#0e786d}.timeline{padding:15px}.between{display:flex;justify-content:space-between;align-items:center;gap:6px}.time{font-family:monospace;font-size:12px;color:#55717e}.timeline input{width:100%;accent-color:#0e786d;margin:14px 0 8px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.step{text-align:center;color:#6e8691;font-size:10px;line-height:1.6;padding:7px 2px;background:#eff4f6;border-radius:5px}.step.active{background:#d7f1e9;color:#087364;font-weight:bold}.step.past{color:#159681}.right{display:flex;flex-direction:column;gap:12px}.panel{padding:14px}.tabs{display:flex;gap:4px;border-bottom:1px solid #e2ebee;padding:8px}.tab{flex:1;padding:9px 3px;border:0;font-size:12px}.section{font-weight:bold;margin:0 0 12px;font-size:13px}.lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.lampbox{background:#f3f6f7;border:1px solid #e4eaed;border-radius:9px;padding:10px 4px;text-align:center;font-size:10px;font-weight:bold;color:#58717d}.bulb{height:25px;width:25px;border-radius:50%;margin:0 auto 6px;border:3px solid #4a606b;box-shadow:inset 0 2px 4px #0004;position:relative}.bulb:after{content:"";position:absolute;width:7px;height:4px;border-radius:50%;background:#fff9;top:3px;left:4px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0 10px}.controls button{font-weight:bold;font-size:12px;padding:12px 4px}.start{background:#087b68;color:white;border-color:#087b68}.start:hover{background:#096655}.stop{background:#fff0ed;color:#ae342b;border-color:#eed0cc}.emergency{background:#b8232c;color:white;border:1px solid #a51c24}.emergency:hover{background:#971b22}.reset{background:#e8f0f8;color:#245b8b}.status{border-radius:9px;background:#e6f4ef;color:#125b4f;padding:12px;margin-top:10px;font-size:12px;line-height:1.7}.status.fault{background:#ffedeb;color:#ad302b}.status b{display:block;font-size:13px;margin-bottom:3px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f3}.row:last-child{border:0}.row small{display:block;color:#7c929d;font-size:10px;margin-top:3px}.chip{font-family:monospace;font-size:11px;background:#e8edf0;color:#7b8c96;padding:4px 7px;border-radius:5px}.chip.active{color:#06715f;background:#d9f3e8;font-weight:bold}.speedrow{display:flex;gap:5px;margin-top:12px;align-items:center}.speedrow button{flex:1;padding:7px 4px;font-size:11px}.faultbtn{display:block;width:100%;margin:7px 0;text-align:left;padding:11px}.faultbtn.selected{background:#ffebea;border-color:#dd7772;color:#ad302b}.hint{font-size:11px;color:#69818e;line-height:1.7}.legend{display:flex;flex-wrap:wrap;gap:13px;padding:12px 15px;font-size:11px;color:#5c7480}.legend span{display:flex;align-items:center;gap:5px}.legend i{height:9px;width:9px;border-radius:2px;display:inline-block}.foot{padding:1px 16px 14px;color:#728994;font-size:11px;line-height:1.7}.check{display:flex;gap:6px;align-items:center;font-size:11px;margin-left:auto;cursor:pointer}input[type=checkbox]{accent-color:#0e786d}.mini{font-size:11px;color:#65828e}.big{font-size:22px;font-weight:bold;font-family:monospace}.label{font-size:10px;color:#68838d}#sensorList{max-height:548px;overflow:auto}.bom{font-size:12px}.bom b{white-space:nowrap}.amount{font-size:23px;color:#087b68;font-weight:bold}.smallbtn{font-size:11px;padding:6px 8px}.mode{display:none}.mode.visible{display:block}.equips{display:grid;grid-template-columns:1fr 1fr;gap:6px}.equip{display:flex;gap:7px;align-items:center;background:#f1f5f7;padding:9px;border-radius:7px;font-size:11px}.equip.active{background:#daf3eb;color:#06715f}.equip.active .dot{background:#10b981}.sep{height:1px;background:#e1e9ec;margin:14px 0}.mobile{display:none}@media(max-width:850px){.main{grid-template-columns:1fr}.viewport{height:52vw;min-height:345px}.right{display:grid;grid-template-columns:1fr 1fr}.right>.card:first-child{grid-column:1/-1}.panel{padding:13px}.lamps{grid-template-columns:repeat(6,1fr)}.controls{grid-template-columns:repeat(4,1fr)}}@media(max-width:520px){header{padding:15px 12px}h1{font-size:17px}.badge{padding:8px}.badge b{font-size:19px}.main{padding:7px;gap:8px}.viewport{min-height:300px}.right{display:flex}.lamps{gap:4px}.lampbox{font-size:9px}.controls{grid-template-columns:1fr 1fr}.check{margin-left:0}.sub{font-size:10px}.tools button{font-size:10px;padding:7px}.hud{top:9px;left:9px}.hud b{font-size:11px}.live{font-size:9px}.viewhint{font-size:9px}}
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#162c46;font:14px Arial,Tahoma,sans-serif}header,section,nav,.row,.line{display:flex;align-items:center;gap:8px}header{background:#122945;color:white;padding:18px 3%;gap:15px}header strong{font-size:clamp(16px,2vw,24px)}small,.micro{font: bold 11px monospace;letter-spacing:1px;color:#607891}header small{color:#80dfdb;display:block;margin-bottom:4px}header b{margin-left:auto;font: bold 23px monospace;white-space:nowrap}.mark{font-size:26px;background:#22c5b1;color:#122945;padding:9px;border-radius:10px}main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin:18px auto;width:96%;max-width:1600px}article,aside{border-radius:16px;background:white;overflow:hidden;border:1px solid #d6dfe9;box-shadow:0 4px 15px #20345106}article{align-self:start}#scene{position:relative;background:radial-gradient(ellipse at 55% 45%,white,#dce6ef);height:clamp(380px,42vw,680px)}canvas{width:100%;height:100%;cursor:grab;touch-action:none}#note,.hint{position:absolute;left:16px;top:15px;pointer-events:none}#note{background:#fffE;border:1px solid #d7e3ed;padding:10px 14px;border-radius:10px;font-weight:bold}#note small{display:block;color:#008978;margin-bottom:5px}.hint{bottom:12px;top:auto;color:#4a637b;font-size:12px}button,select{background:white;border:1px solid #d7e0e8;border-radius:8px;font:inherit;color:inherit;padding:8px 10px;cursor:pointer}button:hover{filter:brightness(.93)}button:disabled{opacity:.45;cursor:default}nav{flex-wrap:wrap;padding:12px;border-bottom:1px solid #edf1f6;font-size:12px}nav label{margin-left:auto}input{accent-color:#008875}section{padding:16px;display:block}.row{justify-content:space-between;flex-wrap:wrap}.track{width:100%;margin:15px 0}#steps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#steps button{font-size:12px;background:#eef3f8;border:0;padding:9px 2px}#steps .now,.active,#start{background:#007e70!important;color:white}.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:9px;background:#f6f9fc;gap:4px}.tabs button{font-size:13px;padding:9px 2px;border:0}.lamps,.keys{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:12px 0 18px}.keys{grid-template-columns:1fr 1fr}.keys button{font-weight:bold;padding:13px 4px}.lamp{text-align:center;border-radius:9px;background:#eff4f8;padding:10px 0;font:bold 11px monospace}.lamp i{display:block;margin:0 auto 7px;border:3px solid #435264;border-radius:50%;width:24px;height:24px;background:#95a6b5}#est{background:#b52336;color:white}#msg{background:#e3f6f1;padding:12px;color:#106d64;border-radius:9px;line-height:1.6}#msg.error{background:#ffe8e6;color:#ae1728}.line{padding:8px 0;border-bottom:1px solid #edf1f6;font-size:13px}.line span{margin-left:auto;font:bold 11px monospace;color:#657689;background:#edf2f6;padding:4px 7px;border-radius:5px}.line .on{color:#006d5b;background:#b6f5e1}aside{align-self:start}#io{max-height:510px;overflow:auto}.line b{color:#1c679d;font: bold 12px monospace}.wide{width:100%;margin:6px 0;text-align:left;padding:12px}p,footer{font-size:12px;color:#5b7288;line-height:1.7}footer{width:96%;margin:0 auto 20px}hr{border:0;border-top:1px solid #e2e9f0;margin:16px 0}#alert{color:#ae1728;font-weight:bold}h3{margin:0 0 10px} @media(max-width:900px){main{grid-template-columns:1fr}#scene{height:52vw;min-height:300px}.lamps{grid-template-columns:repeat(6,1fr);gap:3px}.lamp{font-size:10px}.keys{grid-template-columns:repeat(4,1fr)}header{gap:8px}.mark{display:none}header b{font-size:17px}#steps button{font-size:10px}nav{gap:4px}nav button{padding:7px}section{padding:12px}}
 </style>
-</head>
-<body>
-<header>
-<div><div class="eyebrow">PLC + SENSOR &nbsp; / &nbsp; MINI PROJECT</div><h1>Mini Automatic Car Wash <span style="color:#74dbc9">V2</span></h1><div class="sub">ชุดจำลองระบบล้างรถยนต์อัตโนมัติ • Interactive 3D</div></div>
-<div class="badge"><div class="sub">รถที่ผ่านระบบ</div><b id="counter">0000</b></div>
-</header>
-<div class="main">
-<div>
-<div class="card">
-<div class="viewport" id="viewport">
-<canvas id="c"></canvas>
-<div class="hud"><small id="hudtop">SYSTEM READY</small><b id="hudtext">พร้อมเริ่มการทำงาน</b></div>
-<div class="live"><i class="dot" id="liveDot"></i><span id="liveText">READY</span></div>
-<div class="viewhint">ลากเพื่อหมุน 3D · เลื่อนเมาส์เพื่อซูม · ดับเบิลคลิกเพื่อคืนมุมกล้อง</div>
-</div>
-<div class="tools">
-<button onclick="view(0)">มุมเริ่มต้น</button><button onclick="view(1)">ด้านหน้า</button><button onclick="view(2)">ด้านบน</button><button onclick="view(3)">ห้องแปรง</button><button onclick="view(4)">แผง PLC</button><button onclick="zoomBy(1.2)">＋</button><button onclick="zoomBy(.83)">−</button><button id="spin" onclick="rotateAuto=!rotateAuto;this.classList.toggle('on',rotateAuto)">หมุนอัตโนมัติ</button>
-<label class="check"><input type="checkbox" id="showSensors" checked>แสดง S1–S12</label>
-</div>
-<div class="timeline">
-<div class="between"><b>ลำดับการทำงาน</b><span class="time" id="time"></span></div>
-<input type="range" id="seek" min="0" max="38" step=".05" value="0">
-<div class="steps" id="steps"></div>
-<div class="speedrow"><span class="mini">ความเร็ว</span><button class="speed" onclick="setSpeed(.5,this)">0.5×</button><button class="speed on" onclick="setSpeed(1,this)">1×</button><button class="speed" onclick="setSpeed(2,this)">2×</button><button class="speed" onclick="setSpeed(4,this)">4×</button><button onclick="nextStep()">ข้ามขั้น ›</button></div>
-</div>
-</div>
-<div class="card" style="margin-top:12px">
-<div class="legend"><span><i style="background:#eab308"></i>Photoelectric × 7</span><span><i style="background:#2586d4"></i>Inductive × 1</span><span><i style="background:#e0574d"></i>Limit Switch × 4</span></div>
-</div>
-</div>
-<div class="right">
-<div class="card">
-<div class="tabs"><button class="tab on" onclick="tab(0,this)">ควบคุม</button><button class="tab" onclick="tab(1,this)">Sensor 12</button><button class="tab" onclick="tab(2,this)">ทดสอบ Fault</button><button class="tab" onclick="tab(3,this)">BOM</button></div>
-<div class="panel">
-<div class="mode visible">
-<div class="section">ไฟแสดงสถานะ · Pilot Lamp</div>
-<div class="lamps" id="lamps"></div>
-<div class="controls">
-<button class="start" onclick="start()">▶ START</button>
-<button class="stop" onclick="stop()">Ⅱ STOP</button>
-<button class="reset" onclick="reset()">↻ RESET</button>
-<button class="emergency" onclick="emergency()">● E-STOP</button>
-</div>
-<div class="status" id="status"></div>
-<div class="sep"></div>
-<div class="between"><div><div class="label">PLC COUNTER · C0</div><div class="big" id="counter2">0000</div></div><button class="smallbtn" onclick="count=0;updateUI()">ล้างตัวนับ</button></div>
-<p class="hint">START เริ่มหรือทำงานต่อ • STOP หยุดชั่วคราว • RESET นำรถกลับทางเข้าและล้างสถานะขัดข้อง โดยคงจำนวนรถสะสม</p>
-</div>
-<div class="mode">
-<div class="between"><b>PLC Input Monitor</b><span class="chip active" id="onCount">0 ON</span></div>
-<div id="sensorList"></div>
-<p class="hint">สถานะจำลองจากตำแหน่งรถ ประตู และการหมุนลูกกลิ้งในโมเดล</p>
-</div>
-<div class="mode">
-<div class="section">จำลองเหตุการณ์ผิดปกติ</div>
-<p class="hint">เลือกเหตุการณ์ แล้วกดเริ่มทดสอบ ระบบจะจำลองรอบใหม่และหยุดเมื่อถึงเงื่อนไขที่กำหนด</p>
-<div id="faults"></div>
-<button class="start" style="width:100%;padding:12px;margin-top:8px" onclick="testFault()">▶ เริ่มทดสอบ</button>
-<button style="width:100%;margin-top:8px" onclick="reset()">แก้ไขปัญหาและ Reset</button>
-<div id="faultInfo" class="status"></div>
-</div>
-<div class="mode bom">
-<div class="section">รายการอุปกรณ์หลัก V2</div>
-<div id="bom"></div>
-<div class="sep"></div>
-<div class="label">งบประมาณเดิมที่ประเมินไว้</div>
-<div class="amount">4,985–5,885 ฿</div>
-<p class="hint">ประมาณการจากแบบ V2 ก่อนเปลี่ยนเป็นแผงอะคริลิค สมมติว่ายืม PLC และแหล่งจ่ายไฟ ยังไม่รวมส่วนต่างราคาแผงใหม่</p>
-</div>
-</div>
-</div>
-<div class="card panel">
-<div class="section">อุปกรณ์ขับเคลื่อน</div>
-<div class="equips" id="equips"></div>
-<div class="sep"></div>
-<div class="row"><span>ประตูทางเข้า</span><b id="doorA"></b></div>
-<div class="row"><span>ประตูทางออก</span><b id="doorB"></b></div>
-<div class="row"><span>เวลาที่เหลือในขั้นตอน</span><b id="remaining"></b></div>
-</div>
-</div>
-</div>
-<div class="foot">แบบจำลองเพื่อการศึกษา • จำลองตรรกะ PLC ในเบราว์เซอร์ • ไม่เชื่อมต่อเครื่องจักรจริง • ขนาดและเวลาการทำงานเป็นค่าตัวอย่าง</div>
+<header><div class=mark>ᐅ</div><div><small>PLC LAB &nbsp; / &nbsp; SIMULATOR &nbsp; V3</small><strong>Mini Automatic Car Wash</strong></div><b id=count></b></header>
+<main><article><div id=scene><canvas id=cv></canvas><div id=note></div><div class=hint>ลากหมุน 360° · เลื่อนหรือจีบเพื่อซูม</div></div>
+<nav id=views></nav>
+<section><div class=row><b>ลำดับการทำงาน</b><small id=clock></small><select id=speed><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
+<input class=track id=seek type=range min=0 max=45 step=.01 value=0><div id=steps></div>
+<p>เลื่อนแถบเวลาหรือเลือกขั้นตอนเพื่อดูตัวอย่างโดยไม่เพิ่มยอด C0</p></section></article>
+<aside><div class=tabs id=tabs></div><section>
+<div id=control><div class=row><b>แผงควบคุม</b><small>A2AS(S1)</small></div><div class=lamps id=lamps></div></div>
+<div id=msg></div><div class=keys><button id=start>▶ START</button><button id=stop>Ⅱ STOP</button><button id=reset>↻ RESET</button><button id=est>E-STOP</button></div>
+<div id=monitor hidden><div class=row><button id=ins>Input · 16</button><button id=outs>Output · 16</button></div><div id=io></div><p>หมายเลขช่องเป็นลำดับในแบบจำลอง ยังไม่ได้กำหนด Address ของแร็กจริง</p></div>
+<div id=tests hidden><h3>ทดสอบความผิดปกติ</h3><p>เลือกเหตุการณ์เพื่อเริ่มการทดสอบแยก ไม่เพิ่มจำนวนรอบ</p><div id=cases></div></div>
+<div id=overview></div><hr><div class=row><small>COUNTER · C0</small><button id=clear>ล้างจำนวนรอบ</button></div>
+<p>กด RESET เพื่อคืนรถที่ทางเข้าโดยคงยอดเดิม การทดสอบ 3 รอบใช้รถคันเดียวและนำรถกลับด้วยมือ</p>
+<details><summary>รายการอุปกรณ์ V3</summary><div id=bom></div></details></section></aside></main>
+<footer>แบบจำลองเพื่อการศึกษา • เวลาและสัญญาณจำลองในเบราว์เซอร์ ไม่เชื่อมต่อ PLC จริง • ไม่มีการใช้น้ำหรือโฟมจริง</footer>
 <script>
-const $=id=>document.getElementById(id);
-const canvas=$('c'),ctx=canvas.getContext('2d');
-const PI=Math.PI,cos=Math.cos,sin=Math.sin;
-const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-let W,H,dpr,yaw=-.33,pitch=.39,zoom=1,focus=[-100,104,0],rotateAuto=false;
-let t=0,running=false,count=0,speed=1,fault='',selected=0,injected=-1,valid=true,phase=0,last=performance.now();
-let washAngle=0,brushAngle=0,fanAngle=0,beltTravel=0;
-const colors=['#f6c72b','#2d98fa','#ff842d','#ffffff','#24d887','#f13c4c'];
-const lampNames=['RUN','WASH','BRUSH','DRY','COMPLETE','FAULT'];
-const sensorNames=['ตรวจจับรถทางเข้า','สถานีจำลองปั๊มน้ำ','ตำแหน่งรถในห้องแปรง','สถานีเป่าลม','รถถึงทางออก','ตรวจการหมุนลูกกลิ้ง','ประตูเข้าเปิดสุด','ประตูเข้าปิดสุด','ประตูออกเปิดสุด','ประตูออกปิดสุด','ช่องประตูเข้า','ช่องประตูออก'];
-const faultNames=['ลูกกลิ้งสายพานไม่หมุน','รถติดก่อนสถานีแปรง','ประตูเข้าไม่ปิดสุด','มีรถกีดขวางประตูออก'];
-const stages=[
-[0,3,'นำรถเข้าสถานีที่ 1',0],[3,8,'มอเตอร์จำลองปั๊มน้ำ',1],[8,12,'เข้าสู่ห้องแปรงหมุน',1],[12,14,'ปิดประตูทางเข้า',2],[14,24,'แปรงทั้ง 3 ตัวหมุน',2],[24,26,'เปิดประตูทางออก',2],[26,30,'เคลื่อนรถไปสถานีเป่าลม',2],[30,35,'พัดลมเป่าลม 2 ตัว',3],[35,38,'นำรถออกจากระบบ',3]];
-const bom=[['PLC Mitsubishi A2AS(S1) + I/O','1 ชุด'],['Photoelectric Sensor','7 จุด'],['Inductive Sensor','1 ตัว'],['Limit Switch','4 ตัว'],['มอเตอร์สายพาน','1 ตัว'],['มอเตอร์จำลองปั๊มน้ำ','1 ตัว'],['มอเตอร์แปรงหมุน','3 ตัว'],['มอเตอร์ประตู','2 ตัว'],['พัดลม 12V','2 ตัว'],['Pilot Lamp','6 ดวง'],['ปุ่มควบคุมรวม E-STOP','4 ตัว'],['แผงอะคริลิค + รีเลย์','1 ชุด'],['ชุดสายพานและโครงสร้าง','1 ชุด']];
-$('bom').innerHTML=bom.map(a=>`<div class="row"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
-$('lamps').innerHTML=lampNames.map((n,i)=>`<div class="lampbox"><div class="bulb" id="l${i}"></div>${n}</div>`).join('');
-$('sensorList').innerHTML=sensorNames.map((n,i)=>`<div class="row"><div><b>S${i+1}</b> ${n}<small>${i==5?'Inductive':i>=6&&i<10?'Limit Switch':'Photoelectric'}</small></div><span id="s${i}" class="chip">OFF</span></div>`).join('');
-$('faults').innerHTML=faultNames.map((n,i)=>`<button class="faultbtn ${i===0?'selected':''}" onclick="selectFault(${i})">${i+1}. ${n}</button>`).join('');
-$('equips').innerHTML=['สายพาน','ปั๊มจำลอง','แปรงซ้าย','แปรงขวา','แปรงบน','พัดลมคู่','ประตูเข้า','ประตูออก'].map((n,i)=>`<div class="equip" id="e${i}"><i class="dot"></i>${n}</div>`).join('');
-$('steps').innerHTML=['ทางเข้า','ปั๊มจำลอง','แปรงหมุน','เป่าลม','ทางออก'].map((n,i)=>`<div class="step" id="step${i}">${n}</div>`).join('');
-function getState(){
-let x=t<3?-350+110*t/3:t<8?-240:t<12?-240+250*(t-8)/4:t<26?10:t<30?10+230*(t-26)/4:t<35?240:240+110*(t-35)/3;
-let da=1-clamp((t-12)/2),db=clamp((t-24)/2);
-if(injected===0)x=-350;
-if(injected===1&&t>9)x=-177.5;
-if(injected===2&&t>=13)da=.5;
-if(injected===3&&t>=24)db=0;
-let st=stages.find(a=>t>=a[0]&&t<a[1])||[38,38,'ล้างรถเสร็จสิ้น',4];
-let run=running&&!fault;
-let belt=run&&((t<3)||(t>=8&&t<12)||(t>=26&&t<30)||(t>=35&&t<38));
-let wash=run&&t>=3&&t<8,brush=run&&t>=14&&t<24&&da===0&&db===0,dry=run&&t>=30&&t<35;
-let sensors=[Math.abs(x+350)<38,Math.abs(x+240)<38,Math.abs(x-10)<38,Math.abs(x-240)<38,Math.abs(x-350)<8,belt&&injected!==0&&Math.floor(beltTravel/15)%2===0,da>.999,da<.001,db>.999,db<.001,Math.abs(x+110)<58,Math.abs(x-130)<58||(injected===3&&t>=24)];
-return {x,da,db,st,belt,wash,brush,dry,sensors,lamps:[run,wash,brush,dry,t>=38&&!fault,!!fault],motors:[belt,wash,brush,brush,brush,dry,run&&t>=12&&t<14&&injected!==2,run&&t>=24&&t<26&&injected!==3]};
+const $=id=>document.getElementById(id),cl=x=>Math.max(0,Math.min(1,x)),P=Math.PI,{sin,cos}=Math;
+let t=0,run=false,n=0,preview=false,err='',test=-1,tab=0,out=false,key=-1,until=0;
+const seq=[[0,'นำรถเข้าสถานีแรก',0],[3,'จำลองฉีดน้ำ',1],[8,'จำลองฉีดโฟม · LED ขาว',2],[13,'เคลื่อนเข้าห้องแปรง',2],[17,'ปิดประตูเข้า',3],[19,'แปรงข้างหมุนสวนทางกัน',3],[29,'เปิดประตูออก',3],[31,'เคลื่อนไปยังพัดลม',3],[35,'ปิดประตูออกและเปิดประตูเข้า',4],[37,'เป่าลม',4],[42,'เคลื่อนไป S5',4],[45,'ถึงทางออก',5]];
+const names=['ทางเข้า','ปั๊มน้ำ','ปั๊มโฟม','แปรงคู่','เป่าลม','ทางออก'],lam=['RUN','WASH','BRUSH','DRY','END','FAULT'],inks=['#ffbf15','#259bff','#ff7615','#ffffff','#13d994','#fc3545'];
+const inputs=['S1 รถทางเข้า','S2 รถใต้หัวฉีด','S3 รถในห้องแปรง','S4 รถใต้พัดลม','S5 รถทางออก','S6 พัลส์ลูกกลิ้ง','S7 ประตูเข้าเปิดสุด','S8 ประตูเข้าปิดสุด','S9 ประตูออกเปิดสุด','S10 ประตูออกปิดสุด','S11 ช่องประตูเข้า','S12 ช่องประตูออก','START','STOP','RESET','E-STOP Feedback'],outputs=['มอเตอร์สายพาน','ปั๊มน้ำจำลอง','ปั๊มโฟม + LED','แปรงคู่','พัดลมคู่','เปิดประตูเข้า','ปิดประตูเข้า','เปิดประตูออก','ปิดประตูออก',...lam,'Buzzer'];
+const faults=['S6 ขาดพัลส์ลูกกลิ้ง','รถไม่ถึง S3 ตามเวลา','S8 ประตูเข้าไม่ปิดสุด','S11 มีสิ่งกีดขวางทางเข้า','S12 มีสิ่งกีดขวางทางออก'],limits=[2,16.9,18.9,17,35];
+function read(){
+let idx=seq.findLastIndex(r=>r[0]<=t),stage=seq[idx],x=-346+116*cl(t/3)+230*cl((t-13)/4)+230*cl((t-31)/4)+116*cl((t-42)/3),a=1-cl((t-17)/2)+cl((t-35)/2),b=cl((t-29)/2)-cl((t-35)/2);
+if(test==0)x=-346;if(test==1)x=Math.min(-165,x);if(test==2)a=Math.max(a,.55);
+let v=run&&!err,m=[v&&[0,3,7,10].includes(idx),v&&idx==1,v&&idx==2,v&&idx==5&&a===0&&b===0,v&&idx==9,v&&idx==8,v&&idx==4,v&&idx==6,v&&idx==8],lights=[v,m[1]||m[2],m[3],m[4],t==45&&!err,!!err];
+let s=[Math.abs(x+346)<45,Math.abs(x+230)<45,Math.abs(x)<45,Math.abs(x-230)<45,x>=346,m[0]&&test!==0&&Math.floor(t*5)%2==0,a===1,a===0,b===1,b===0,Math.abs(x+111)<53||test==3&&t>=17,Math.abs(x-111)<53||test==4&&t>=35,...[0,1,2].map(i=>i==key&&performance.now()<until),err==='Emergency Stop'];
+return {s,m,x,a,b,lights,y:[...m,...lights,!!err],stage,idx}}
+function tick(dt){if(!run)return;t=Math.min(45,t+dt);if(test>=0&&t>=limits[test]){t=limits[test];err=faults[test];run=false}if(t===45){run=false;if(!preview)n++}}
+function home(){run=false;t=0;err='';test=-1;preview=false}
+function press(i){key=i;until=performance.now()+400}
+$('start').onclick=()=>{if(err)return;press(0);if(t==45){home();return}run=true};
+$('stop').onclick=()=>{press(1);run=false};$('reset').onclick=()=>{press(2);home()};$('est').onclick=()=>{err='Emergency Stop';run=false};$('clear').onclick=()=>{if(!run)n=0};
+function scrub(v){if(err)return;home();preview=v>0;t=v}
+$('seek').oninput=e=>scrub(+e.target.value);
+function buttons(id,arr,fn){arr.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>fn(i);$(id).append(b)})}
+buttons('steps',names,i=>scrub([0,3,8,19,37,45][i]));
+buttons('cases',faults,i=>{if(err)return;home();test=i;preview=true;t=[0,13,17,16,34][i];run=true});
+for(let b of $('cases').children)b.className='wide';
+buttons('tabs',['ควบคุม','I/O · 32','ทดสอบ Fault'],i=>{tab=i;ui()});
+$('ins').onclick=()=>out=false;$('outs').onclick=()=>out=true;
+$('lamps').innerHTML=lam.map((v,i)=>'<div class=lamp><i id=l'+i+'></i>'+v+'</div>').join('');
+$('bom').innerHTML=['Photoelectric × 7 ชุด','Inductive × 1','Limit Switch × 4','มอเตอร์สายพาน × 1','มอเตอร์ปั๊มจำลอง × 2','LED โฟม × 1 ชุด','แปรงแนวตั้งและมอเตอร์ × 2','ประตูยกพร้อมมอเตอร์ × 2','พัดลม × 2','แผงอะคริลิค + PLC + รีเลย์','ปุ่ม 4 ตัว · ไฟ 6 ดวง · Buzzer'].map(x=>'<p>'+x+'</p>').join('');
+function ui(){
+let {s,m,x,a,b,lights,y,stage,idx}=read(),mode=err?'FAULT':t===45?'COMPLETE':run?'RUN':t?'PAUSE':'READY';
+$('count').textContent='C0 · '+String(n).padStart(3,'0');$('clock').textContent=t.toFixed(1)+' / 45 s';$('seek').value=t;$('seek').disabled=!!err;$('start').disabled=run||!!err;$('clear').disabled=run;$('start').textContent=t===45?'↶ คืนรถ':t?'▶ ทำต่อ':'▶ START';
+$('note').innerHTML='<small>'+mode+(preview?' · DEMO':'')+'</small>'+(err||(!run&&!t?'พร้อมเริ่มรอบใหม่':stage[1]));
+$('msg').className=err?'error':'';$('msg').textContent=err?err+' • กด RESET เพื่อแก้ไข':t===45?(preview?'จบตัวอย่าง ไม่เพิ่มรอบ':'ผ่านแล้ว '+n+' รอบ')+' · กดคืนรถเพื่อเริ่มใหม่':test>=0?'กำลังทดสอบ '+faults[test]:(!t&&!run?'รถพร้อมที่ S1 กด START เพื่อเริ่ม':stage[1]+' · เหลือ '+(seq[idx+1][0]-t).toFixed(1)+' วินาที')+(preview?' (ไม่นับรอบ)':'');
+for(let i=0;i<6;i++){let l=$('l'+i);l.style.background=lights[i]?inks[i]:'#98aab9';l.style.boxShadow=lights[i]?'0 0 12px '+inks[i]:'none';$('steps').children[i].className=stage[2]===i?'now':''}
+for(let i=0;i<3;i++)$('tabs').children[i].className=i===tab?'active':'';
+$('control').hidden=tab!==0;$('monitor').hidden=tab!==1;$('tests').hidden=tab!==2;$('overview').hidden=tab!==0;
+$('ins').className=!out?'active':'';$('outs').className=out?'active':'';
+let line=(v,on)=>'<div class=line>'+v+'<span class="'+(on?'on':'')+'">'+(on?'ON':'OFF')+'</span></div>';
+if(tab==1){let html=(out?outputs:inputs).map((v,i)=>line('<b>'+(out?'DO':'DI')+String(i+1).padStart(2,0)+'</b> '+v,(out?y:s)[i])).join('');if($('io').innerHTML!==html)$('io').innerHTML=html}
+let door=q=>q===1?'เปิดสุด':q===0?'ปิดสุด':Math.round(q*100)+'%';
+$('overview').innerHTML=outputs.slice(0,5).map((v,i)=>line(v,m[i])).join('')+'<p>ประตูเข้า '+door(a)+'　 /　 ประตูออก '+door(b)+'</p>'
 }
-function tab(n,b){document.querySelectorAll('.mode').forEach((m,i)=>m.classList.toggle('visible',i===n));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b))}
-function setSpeed(v,b){speed=v;document.querySelectorAll('.speed').forEach(x=>x.classList.toggle('on',x===b))}
-function start(){if(fault)return;if(t>=38){t=0;valid=true;injected=-1}running=true;updateUI()}
-function stop(){running=false;updateUI()}
-function reset(){t=0;fault='';injected=-1;running=false;valid=true;beltTravel=0;updateUI()}
-function emergency(){fault='กดปุ่ม Emergency Stop';running=false;updateUI()}
-function selectFault(i){selected=i;document.querySelectorAll('.faultbtn').forEach((b,j)=>b.classList.toggle('selected',i===j));updateUI()}
-function testFault(){reset();injected=selected;running=true;updateUI()}
-function nextStep(){if(fault)return;running=false;valid=false;injected=-1;t=stages.find(a=>a[1]>t)?.[1]||0;updateUI()}
-$('seek').oninput=e=>{if(fault){e.target.value=t;return}running=false;injected=-1;t=+e.target.value;valid=t===0;updateUI()};
-function updateUI(){
-let a=getState(),st=a.st;
-$('counter').textContent=$('counter2').textContent=String(count).padStart(4,'0');
-$('time').textContent=t.toFixed(1)+' / 38.0 s';$('seek').value=t;
-$('hudtop').textContent=fault?'SYSTEM FAULT':t>=38?'CYCLE COMPLETE':running?'AUTO MODE':t===0?'SYSTEM READY':'PAUSED';
-$('hudtext').textContent=fault||(!running&&t===0?'พร้อมเริ่มการทำงาน':st[2]);
-$('liveText').textContent=fault?'FAULT':running?'RUN':t>=38?'END':t===0?'READY':'STOP';
-$('liveDot').style.background=fault?'#e11d48':running?'#00b584':'#94a3b8';
-$('status').className='status'+(fault?' fault':'');
-$('status').innerHTML=`<b>${fault?'หยุดระบบ':running?st[2]:t>=38?'เสร็จสิ้น':t===0?'พร้อมทำงาน':'หยุดชั่วคราว'}</b>${fault?fault+' · กด RESET ก่อนเริ่มใหม่':t>=38?(valid?'นับรถเรียบร้อยแล้ว':'จบการดูตัวอย่างโดยไม่นับรถ'):running?(injected>=0?'กำลังทดสอบ '+faultNames[injected]:'รถเคลื่อนจากซ้ายไปขวา'):t===0?'กด START เพื่อเริ่มรอบการล้างรถ':'กด START เพื่อทำงานต่อ'}`;
-$('faultInfo').className='status'+(fault?' fault':'');
-$('faultInfo').textContent=fault|| (injected>=0?'กำลังจำลอง '+faultNames[injected]:'เลือกไว้ — '+faultNames[selected]);
-a.lamps.forEach((on,i)=>{let e=$('l'+i);e.style.background=on?colors[i]:'#c0ccd1';e.style.boxShadow=on?'0 0 12px '+colors[i]+',inset 0 2px 4px #0002':'inset 0 2px 4px #0003'});
-a.sensors.forEach((on,i)=>{let e=$('s'+i);e.className='chip'+(on?' active':'');e.textContent=on?'ON':'OFF'});
-$('onCount').textContent=a.sensors.filter(Boolean).length+' ON';
-a.motors.forEach((v,i)=>$('e'+i).classList.toggle('active',v));
-for(let i=0;i<5;i++)$('step'+i).className='step '+(i===st[3]?'active':i<st[3]?'past':'');
-function door(v){return v>.999?'เปิดสุด':v<.001?'ปิดสุด':Math.round(v*100)+'%'}
-$('doorA').textContent=door(a.da);$('doorB').textContent=door(a.db);$('remaining').textContent=fault?'—':Math.max(0,st[1]-t).toFixed(1)+' s';
-}
-function view(v){rotateAuto=false;$('spin').classList.remove('on');let p=[[ -.33,.39,1,[-100,104,0]],[0,.12,1,[-100,104,0]],[-.001,1.52,1,[-100,90,0]],[-1.13,.32,2.2,[10,135,0]],[.08,.13,2.7,[-564,163,0]]][v];[yaw,pitch,zoom,focus]=p}
-function zoomBy(v){zoom=clamp(zoom*v,.45,4)}
-function resize(){let r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-new ResizeObserver(resize).observe(canvas);resize();
-let pointers=new Map(),dist=0;
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);rotateAuto=false;$('spin').classList.remove('on');if(pointers.size===2){let [a,b]=[...pointers.values()];dist=Math.hypot(a[0]-b[0],a[1]-b[1])}};
-canvas.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;let dx=e.clientX-p[0],dy=e.clientY-p[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){let [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist>0)zoomBy(d/dist);dist=d}else{yaw+=dx*.009;pitch=clamp(pitch+dy*.008,-.15,1.55)}};
-canvas.onpointerup=canvas.onpointercancel=e=>pointers.delete(e.pointerId);canvas.ondblclick=()=>view(0);canvas.onwheel=e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.001))};
-let faces=[],labels=[],scale,cy,sy,cp,sp;
-function proj(x,y,z){x-=focus[0];y-=focus[1];z-=focus[2];let u=x*cy+z*sy,v=z*cy-x*sy;return [W*.5+u*scale,H*.53-(y*cp-v*sp)*scale,v*cp+y*sp]}
-function shade(hex,k){let n=parseInt(hex.slice(1),16);return 'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')+')'}
-function face(points,c,k=1,alpha=1,stroke=true){let p=points.map(q=>proj(...q));faces.push({p,d:p.reduce((a,v)=>a+v[2],0)/p.length,c:shade(c,k),alpha,stroke})}
-function box(x,y,z,w,h,d,c,alpha=1,angle=0){
-let p=[];for(let j=0;j<8;j++){let a=(j&1?1:-1)*w/2,b=(j&2?1:-1)*h/2,g=(j&4?1:-1)*d/2;p.push([x+a*cos(angle)-b*sin(angle),y+a*sin(angle)+b*cos(angle),z+g])}
-let sides=[[2,3,7,6,1.12],[0,1,5,4,.65],[0,2,6,4,.78],[1,3,7,5,.92],[4,5,7,6,1],[0,1,3,2,.82]];
-for(let i=0;i<6;i++){let f=sides[i];if(alpha===1&&angle===0&&((i===0&&sp<0)||(i===1&&sp>=0)||(i===2&&sy<=0)||(i===3&&sy>0)||(i===4&&cy<0)||(i===5&&cy>=0)))continue;face(f.slice(0,4).map(j=>p[j]),c,f[4],alpha)}
-}
-function cyl(x,y,z,r,len,axis,c,segments=12,angle=0,stripe=false){
-let ends=[[],[]];for(let i=0;i<segments;i++){let a=i*2*PI/segments+angle;for(let k=0;k<2;k++){let u=cos(a)*r,v=sin(a)*r,l=(k-.5)*len;ends[k].push(axis==='y'?[x+u,y+l,z+v]:axis==='x'?[x+l,y+u,z+v]:[x+u,y+v,z+l])}}
-for(let i=0;i<segments;i++){let j=(i+1)%segments;let a=(i+.5)*2*PI/segments+angle;face([ends[0][i],ends[0][j],ends[1][j],ends[1][i]],stripe&&i%4===0?'#64baff':c,.86+.16*cos(a-.8),1,false)}
-face(ends[0],c,.76);face(ends[1],c,1.08)
-}
-function rotor(x,y,z,r,a,axis='z'){
-cyl(x,y,z,r,7,axis,'#233848',18);
-for(let k=0;k<6;k++){let b=a+k*PI/3;let pts=[[.16,0],[.78,.15],[.87,.57],[.31,.43]].map(([q,p])=>{let u=r*q*cos(b+p),v=r*q*sin(b+p);return axis==='z'?[x+u,y+v,z+5]:[x+u,y+5,z+v]});face(pts,axis==='z'?'#fbb72f':'#92a5b5',1,1,false)}
-cyl(x,axis==='z'?y:y+7,axis==='z'?z+7:z,r*.18,7,axis,'#c7d2da',10)
-}
-function drawGrid(){ctx.lineWidth=.65;ctx.strokeStyle='#a9c1cb45';for(let i=-15;i<=15;i++){for(let k=0;k<2;k++){let a=k?proj(-1200,-10,i*70):proj(i*70,-10,-1200),b=k?proj(1200,-10,i*70):proj(i*70,-10,1200);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}}
-function shadow(x,z,w,d){let p=proj(x,0,z);ctx.save();ctx.translate(p[0],p[1]);ctx.scale(scale,scale*Math.max(.12,sp));ctx.rotate(-yaw);ctx.fillStyle='#26475b18';ctx.beginPath();ctx.ellipse(0,0,w,d,0,0,PI*2);ctx.fill();ctx.restore()}
+const cv=$('cv'),g=cv.getContext('2d');let W,H,rot,el,zoom,fx,fy,show=false;
+function camera(i){[rot,el,zoom,fx,fy]=[[-.35,.37,1,-117,138],[0,.04,1,-117,138],[0,1.565,1,-117,110],[-.32,.25,2.6,-226,140],[-1.05,.27,2.4,0,158],[.3,.74,2.7,230,133],[.15,.14,2.55,-572,163]][i]}
+camera(0);buttons('views',['ภาพรวม','หน้า','บน','น้ำ + โฟม','แปรง','พัดลม','PLC','−','＋'],i=>i<7?camera(i):scaleBy(i==7?.8:1.25));$('views').insertAdjacentHTML('beforeend','<label><input type=checkbox id=tags> S1–S12</label>');
+function scaleBy(k){zoom=Math.min(5,Math.max(.45,zoom*k))}
+let ptr=new Map(),len=()=>{let [p,q]=ptr.values();return Math.hypot(p[0]-q[0],p[1]-q[1])};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{let p=ptr.get(e.pointerId);if(!p)return;let d=ptr.size===2?len():0;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(d)scaleBy(len()/d);else{rot+=(e.clientX-p[0])*.009;el=Math.max(-.15,Math.min(1.566,el+(e.clientY-p[1])*.009))}};
+cv.onpointercancel=cv.onpointerup=e=>ptr.delete(e.pointerId);cv.onwheel=e=>{e.preventDefault();scaleBy(Math.exp(-e.deltaY*.001))};cv.ondblclick=()=>camera(0);
+new ResizeObserver(()=>{W=cv.clientWidth;H=cv.clientHeight;let k=Math.min(devicePixelRatio,2);cv.width=W*k;cv.height=H*k;g.setTransform(k,0,0,k,0,0)}).observe(cv);
+let faces,labels,K,C,S,U,V;
+function proj(x,y,z){x-=fx;y-=fy;let h=z*C-x*S;return [W*.5+(x*C+z*S)*K,H*.52+(h*V-y*U)*K,h*U+y*V]}
+function face(p,c,k=1,o=1){let r=p.map(v=>proj(...v)),v=parseInt(c.slice(1),16);faces.push([r.reduce((a,b)=>a+b[2],0)/r.length,r,'rgb('+[v>>16,v>>8&255,v&255].map(m=>Math.round(m*k))+')',o])}
+function box(x,y,z,w,h,d,c,o=1){
+let p=[];for(let i=0;i<8;i++)p.push([x+(i&1?w:-w)/2,y+(i&2?h:-h)/2,z+(i&4?d:-d)/2]);
+function f(a,b,c1,d,k){face([p[a],p[b],p[c1],p[d]],c,k,o)}
+V>0?f(2,3,7,6,1.14):f(0,1,5,4,.65);S>0?f(0,2,6,4,.73):f(1,3,7,5,.81);C>0?f(4,5,7,6,1):f(0,1,3,2,.86)}
+function cyl(x,y,z,r,l,ax,c,an=0,str=false,num=16){
+let p=[],q=[],a;for(let i=0;i<num;i++){a=i*2*P/num+an;let u=r*cos(a),v=r*sin(a);for(let h of [-l/2,l/2])(h>0?q:p).push(ax==1?[x+u,y+h,z+v]:ax==2?[x+u,y+v,z+h]:[x+h,y+u,z+v])}
+for(let i=0;i<num;i++){let j=(i+1)%num;a=(i+.5)*2*P/num+an;let b=cos(a),d=sin(a);if((ax===1?-S*U*b+C*U*d:ax===2?-S*U*b+V*d:V*b+C*U*d)>0)face([p[i],p[j],q[j],q[i]],str&&i%4===0?'#67b5ff':c,.86+.26*(ax===1?d:d*.45+b*.55))}
+face((ax==1?V:ax==2?C:-S)>0?q:p,c,ax===1?1.15:1)}
+const steel='#aabbca',dark='#35495e',silver='#d1deea',glass='#7acdeb',red='#df263c',blue='#165cd3';
 function draw(){
-if(!W)return;
-let A=getState();faces=[];labels=[];scale=Math.min(W/1180,H/525)*zoom;cy=cos(yaw);sy=sin(yaw);cp=cos(pitch);sp=sin(pitch);
-ctx.clearRect(0,0,W,H);drawGrid();shadow(0,0,472,176);shadow(-564,0,138,109);
-const metal='#aebfca',light='#d5e0e7',dark='#354c5b',blue='#1768bd',green='#16815b',glass='#9be1ed';
-function post(x,z,h,y=0){box(x,y+h/2,z,10,h,10,metal);box(x-2,y+h/2,z+5.2,2,h,1,'#78909e')}
-function sensor(i,x,y,z,kind=0){let c=kind===1?'#238cda':kind===2?'#e45b4a':'#f4ba24';box(x,y,z,13,19,12,c);box(x,y,z+6.5,8,10,2,'#203b48');box(x,y+5,z+8,5,4,2,A.sensors[i]?'#28e59c':'#869aa5');labels.push([x,y+17,z,i])}
-// fixed base, green moving conveyor and rollers
-for(let j=0;j<12;j++)box(-396+j*72,14,0,72,18,280,'#667f90');
-for(let z of [-129,129])box(0,25,z,858,3,4,'#f5c646');
-for(let x of [-398,398])for(let z of [-110,110])cyl(x,4,z,12,10,'y',dark);
-for(let x of [-389,389])cyl(x,62,0,19,134,'z',metal,16,beltTravel*.03);
-for(let j=0;j<26;j++){let x=-374+j*29.9;box(x,73,0,30,11,121,green)}
-for(let j=0;j<20;j++){let x=-380+((j*39+beltTravel)%780);box(x,79,0,1.4,1,116,'#3aa57c')}
-for(let z of [-68,68]){for(let k=0;k<10;k++)box(-360+k*80,59,z,80,27,10,metal);for(let x of [-365,-250,-100,90,245,365]){post(x,z,30,22);cyl(x,61,z+7,4,5,'z',dark,8)}}
-cyl(-389,62,98,17,55,'z',dark);cyl(-389,62,128,12,8,'z',metal);box(-389,43,97,43,9,56,metal);
-cyl(389,62,78,12,8,'z',dark);box(389+8*cos(beltTravel*.05),62+8*sin(beltTravel*.05),84,5,5,3,light);
-// training board
-for(let x of [-683,-462]){box(x,12,0,15,12,165,metal);post(x,0,321,14);box(x,175,7,5,303,3,light)}
-box(-572,175,0,220,310,5,glass,.22);
-for(let y of [23,330])box(-572,y,0,230,10,12,metal);
-for(let i=0;i<6;i++){let x=-653+i*30;cyl(x,298,10,12,10,'z',dark);cyl(x,298,17,9,7,'z',A.lamps[i]?colors[i]:shadeHex(colors[i],.49),16)}
-for(let i=0;i<4;i++){let x=-638+i*45;cyl(x,260,13,i===3?15:12,13,'z',i===3?'#f2be2f':dark);cyl(x,260,24,i===3?12:9,9,'z',['#1cbb7e','#ee4a4d','#377cca','#cf2337'][i])}
-for(let y of [232,133,52])box(-572,y,9,203,9,15,'#7d94a2');
-box(-648,182,20,33,70,28,'#d1c8ab');
-for(let i=0;i<6;i++)box(-648,157+i*9,35,24,2,2,'#596976');
-for(let i=0;i<5;i++){let x=-610+i*30;box(x,182,24,28,71,36,i===0?'#dbe0df':'#345665');box(x,191,43,21,25,4,'#263d49');for(let j=0;j<3;j++)box(x-6+j*6,210,44,3,3,3,j===0?'#4fe390':'#9caab5')}
-for(let i=0;i<10;i++){let x=-657+i*19;box(x,94,21,15,43,24,i<4?'#e9edef':'#556f80');box(x,101,35,11,14,5,i<4?'#257ebc':'#eaa83e');box(x,71,12,3,24,3,i%2?'#e96d4c':'#2484be')}
-// pump station
-for(let z of [-80,80])post(-240,z,162,23);
-box(-240,184,0,20,13,175,metal);cyl(-240,171,0,5,147,'z','#297dcc');
-for(let z of [-48,-16,16,48]){cyl(-240,158,z,5,12,'y',dark);cyl(-240,150,z,8,5,'y',metal)}
-box(-238,43,106,106,10,45,metal);cyl(-272,66,105,17,48,'x',dark);
-rotor(-224,68,123,25,washAngle);box(-224,68,124,57,57,14,glass,.13);
-// brush chamber, fixed acrylic, entrance and exit doors
-for(let x of [-110,130]){
-for(let z of [-86,86])post(x,z,260,23);
-box(x,281,0,15,12,185,metal);box(x,225,0,13,10,177,metal);
-cyl(x,296,0,12,28,'y',dark);cyl(x,259,0,3,59,'y','#bf9d55');
-let d=x<0?A.da:A.db,base=81+d*102;
-box(x,base+48,0,4,94,151,glass,.26);
-for(let y of [base,base+96])box(x,y,0,8,7,155,'#7c9aa8');
-for(let z of [-74,74])box(x,base+48,z,7,96,5,light);
+if(!W)return;let {s,m,x,a,b,lights}=read();faces=[];labels=[];K=Math.min(W/1190,H/490)*zoom;C=cos(rot);S=sin(rot);U=cos(el);V=sin(el);
+g.clearRect(0,0,W,H);
+for(let i=-22;i<=22;i++)for(let j=0;j<2;j++){let a=proj(j?-2000:i*55,-12,j?i*55:-2000),b=proj(j?2000:i*55,-12,j?i*55:2000);g.beginPath();g.moveTo(...a.slice(0,2));g.lineTo(...b.slice(0,2));g.strokeStyle='#6c90a520';g.lineWidth=.65;g.stroke()}
+for(let [x,w] of [[0,455],[-572,150]]){let p=proj(x,0,0);g.save();g.translate(p[0],p[1]);g.scale(K,K*Math.max(.1,V));g.rotate(-rot);g.fillStyle='#27425b20';g.beginPath();g.ellipse(0,0,w,153,0,0,P*2);g.fill();g.restore()}
+function post(x,z,h,y=18){box(x,y+h/2,z,10,h,10,steel);box(x,y+h/2,z+5.5,3,h,1,'#7790a6')}
+function rotor(x,y,z,r,angle,fan=false){let ax=fan?1:2;cyl(x,y,z,r,5,ax,dark);for(let j=0;j<7;j++){let a=angle+j*P*2/7;face([[.12,0],[.9,.06],[.88,.59],[.24,.38]].map(([q,u])=>{let f=r*q*cos(a+u),h=r*q*sin(a+u);return fan?[x+f,y+4,z+h]:[x+f,y+h,z+4]}),fan?'#9eb6c9':x<-230?'#1bbfff':'#fff9e9')}cyl(x,y+(fan?6:0),z+(fan?0:6),r*.23,7,ax,silver)}
+for(let i=-8;i<=8;i++){box(i*50,12,0,50,15,269,'#667e92');box(i*50,21,127,50,2,4,'#fbc331')}
+for(let z of [-67,67]){for(let i=-7;i<=7;i++)box(i*52,53,z,52,28,9,steel);for(let j of [-373,-247,-110,0,110,247,373]){post(j,z,32);cyl(j,55,z+6,4,5,2,dark)}}
+for(let i of [-388,388])cyl(i,55,0,19,134,2,steel);
+for(let i=0;i<26;i++)box(-375+i*30,69,0,30,10,120,'#169263');
+let travel=test===0?0:x+346;
+for(let i=0;i<20;i++)box(-385+(39*i+travel)%780,75,0,1,1,118,'#6ec7a3');
+cyl(-386,54,97,16,46,2,dark);cyl(-386,54,123,12,7,2,steel);
+cyl(388,55,77,14,7,2,dark);box(388+10*cos(travel/19),55+10*sin(travel/19),82,6,6,4,silver);
+for(let h of [-684,-460]){post(h,0,307);box(h,12,0,15,13,150,steel)}
+for(let i=0;i<4;i++)box(-650+i*52,171,0,52,303,5,glass,.22);
+for(let h of [21,322])box(-572,h,0,231,9,13,steel);
+inks.forEach((c,i)=>{let x=-655+i*32;cyl(x,293,10,13,10,2,dark);cyl(x,293,19,10,9,2,c);if(lights[i])cyl(x,293,25,7,3,2,'#fffedf')});
+for(let i=0;i<4;i++){let x=-637+i*42;cyl(x,254,10,i===3?16:12,10,2,i===3?'#ffc733':dark);cyl(x,254,22,i===3?12:9,12,2,['#0cb788',red,blue,red][i])}
+for(let h of [229,126,53])box(-572,h,10,208,9,13,steel);
+box(-648,180,23,38,68,32,'#c8c4b9');for(let i=0;i<7;i++)box(-648,160+i*7,40,27,2,2,dark);
+for(let i=0;i<5;i++){let u=-608+i*29;box(u,180,25,28,76,32,i?dark:silver);box(u,192,43,22,24,3,'#22394c');for(let j=0;j<4;j++)box(u-8+j*5,211,44,3,3,3,s[(i*4+j)%12]?'#42efbc':'#7992a7')}
+for(let i=0;i<10;i++){let u=-656+i*19;box(u,91,18,16,43,24,steel);box(u,96,32,12,14,4,i<3?blue:'#e9b049');box(u,60,14,3,21,3,i%2?red:blue)}
+for(let h of [-302,-158,186,274])for(let z of [-82,82])post(h,z,212);
+for(let u of [-230,230])for(let z of [-82,82])box(u,227,z,u<0?154:98,10,10,steel);
+for(let i=0;i<2;i++){let u=-264+i*68;box(u,189,0,16,10,170,silver);cyl(u,165,0,5,140,2,i?silver:blue);
+for(let z of [-43,0,43]){cyl(u,156,z,6,13,1,dark);cyl(u,148,z,7,4,1,i&&m[2]?'#ffffff':steel);if(i&&m[2]){for(let v of [-1,1])face([[u-5,146,z],[u+5,146,z],[u+18,86,z+v*9],[u-18,86,z+v*9]],'#fffde3',1,.66)}}
+box(u,57,102,61,60,38,glass,.24);cyl(u,57,105,24,28,2,steel);rotor(u,57,124,22,Math.max(0,Math.min(5,t-3-5*i))*7);box(u-23,106,96,5,95,6,i?silver:blue);
+box(230,199,i?39:-39,78,12,75,dark);rotor(230,208,i?39:-39,33,cl((t-37)/5)*70,true);for(let j=-2;j<=2;j++)box(230+j*11,217,i?39:-39,1.5,2,59,silver)}
+for(let u of [-111,111]){for(let z of [-85,85])post(u,z,260);box(u,279,0,14,10,183,steel);cyl(u,296,0,12,25,1,dark);cyl(u,241,0,4,70,1,'#ceaa69');
+let y=78+(u<0?a:b)*101;for(let z of [-73,73])box(u,y+47,z,8,96,6,steel);
+for(let h of [y,y+94])box(u,h,0,7,6,150,steel);box(u,y+47,0,4,94,145,glass,.18)}
+for(let z of [-85,85]){box(0,225,z,231,10,9,steel);box(0,79,z,230,8,9,steel);for(let i=0;i<5;i++)box(i*44-88,150,z,44,142,2,glass,.11)}
+for(let z of [-51,51]){box(0,225,z,226,9,16,steel);cyl(0,207,z,14,30,1,dark);cyl(0,141,z,5,121,1,steel);for(let j=0;j<11;j++)cyl(0,84+j*9,z,26,9,1,j%2?blue:'#1676d8',cl((t-19)/10)*35*Math.sign(z)+j*.095,true)}
+box(x,96,0,102,20,48,red);box(x,108,0,98,8,46,'#f4334b');box(x-7,121,0,52,20,41,'#23455f');box(x-7,133,0,51,5,44,red);
+for(let i of [-1,1]){face([[x-7+i*26,132,-20],[x-7+i*26,132,20],[x-7+i*39,111,20],[x-7+i*39,111,-20]],'#699db7');face([[x-46,110,i*21],[x-33,132,i*21],[x+19,132,i*21],[x+32,110,i*21]],'#22495e');box(x-6,121,i*22,3,22,2,red);
+for(let dx of [-32,32]){cyl(x+dx,87,i*24,12,8,2,'#192839');cyl(x+dx,87,i*29,7,3,2,silver);cyl(x+dx,87,i*31,3,3,2,dark)}
+box(x+51,100,i*16,4,6,12,'#fff9dc');box(x-51,100,i*16,4,6,12,'#9d2536')}
+box(x+52,93,0,3,6,23,dark);
+function sensor(i,u,h,z){box(u,h,z,13,18,11,i===5?blue:i>=6&&i<10?red:'#ffc324');box(u,h,z+6,8,11,2,s[i]?'#09f09a':dark);labels.push([u,h+13,z,i])}
+;[-346,-230,0,230,346].forEach((u,i)=>{post(u,79,76);sensor(i,u,100,80)});
+sensor(5,386,55,103);sensor(6,-111,272,91);sensor(7,-111,79,91);sensor(8,111,272,91);sensor(9,111,79,91);sensor(10,-111,104,-86);sensor(11,111,104,-86);
+faces.sort((a,b)=>a[0]-b[0]);for(let [,p,c,o] of faces){g.globalAlpha=o;g.fillStyle=c;g.beginPath();for(let [u,v] of p)g.lineTo(u,v);g.closePath();g.fill();g.lineWidth=.5;g.strokeStyle=c;g.stroke()}g.globalAlpha=1;
+if($('tags').checked||tab===1){let used=[];for(let [u,v,z,i] of labels){let [l,h]=proj(u,v,z),y=h-12;while(used.some(([a,b])=>Math.abs(l-a)<32&&Math.abs(y-b)<20))y-=20;used.push([l,y]);g.strokeStyle='#385878';g.beginPath();g.moveTo(l,h);g.lineTo(l,y);g.stroke();g.fillStyle=s[i]?'#008368':'#233f5c';g.beginPath();g.roundRect(l-15,y-9,30,18,5);g.fill();g.fillStyle='white';g.font='bold 11px Arial';g.textAlign='center';g.fillText('S'+(i+1),l,y+4)}}
 }
-for(let z of [-86,86]){box(10,226,z,250,10,10,metal);box(10,85,z,250,8,9,metal);for(let i=0;i<4;i++)box(-80+i*60,153,z,59,133,3,glass,.10)}
-box(10,224,0,235,3,165,glass,.14);
-for(let z of [-52,52]){
-cyl(9,151,z,4,147,'y',dark);cyl(9,215,z,12,28,'y',metal);
-for(let j=0;j<7;j++)cyl(9,88+j*12,z,24+(j%2)*2,11,'y',j%2?'#1665ba':'#237cdc',16,brushAngle*(z>0?1:-1)+j*.08,true)
-}
-cyl(10,165,0,5,168,'z',dark);
-for(let j=0;j<8;j++)cyl(10,165,-35+j*10,21,10,'z',j%2?'#1665ba':'#237cdc',16,brushAngle+j*.12,true);
-cyl(10,165,83,12,28,'z',dark);
-// fans
-for(let z of [-79,79])post(240,z,168,24);
-box(240,193,0,97,8,169,metal);
-for(let z of [-39,39]){box(240,200,z,73,10,73,dark);rotor(240,207,z,32,fanAngle,'y');for(let i=-2;i<=2;i++)box(240+i*11,216,z,1.2,1.2,58,light)}
-// car faces right
-let x=A.x;
-box(x,100,0,102,22,48,'#d72b36');box(x+4,111,0,94,10,47,'#ee3c43');
-box(x-7,126,0,57,22,42,'#276078');box(x-7,139,0,51,6,44,'#e52c38');
-box(x+23,124,0,8,23,42,'#77b2c7',1,.52);box(x-37,124,0,8,21,42,'#80b6ca',1,-.43);
-for(let z of [-23,23]){for(let dx of [-32,0,19])box(x+dx,125,z,3,23,3,'#e4323e');box(x,111,z,90,4,2,'#fb5961');for(let dx of [-32,32]){cyl(x+dx,91,z,13,9,'z','#253844',16);cyl(x+dx,91,z+(z>0?5:-5),7,3,'z',metal,12)}}
-for(let z of [-16,16]){box(x+52,103,z,3,7,12,'#fff5c7');box(x-52,104,z,3,8,10,'#9e1924')}
-box(x+52,95,0,3,7,23,'#283f49');
-// sensor hardware
-[-350,-240,10,240,350].forEach((x,i)=>{post(x,77,72,24);sensor(i,x,104,77)});
-sensor(5,385,62,102,1);sensor(6,-110,278,91,2);sensor(7,-110,86,91,2);sensor(8,130,278,91,2);sensor(9,130,86,91,2);
-sensor(10,-110,114,-85);sensor(11,130,114,-85);
-// depth-sorted polygon rendering
-faces.sort((a,b)=>a.d-b.d);
-for(let q of faces){ctx.globalAlpha=q.alpha;ctx.beginPath();q.p.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=q.c;ctx.fill();if(q.stroke&&scale>.2){ctx.lineWidth=.55;ctx.strokeStyle='#25405232';ctx.stroke()}}
-ctx.globalAlpha=1;
-if($('showSensors').checked){
-let occupied=[];
-for(let [x,y,z,i] of labels){let p=proj(x,y,z);let xx=p[0],yy=p[1]-11;if(xx<8||xx>W-8||yy<4||yy>H-3)continue;
-let w=26,h=16;for(let j=0;j<6&&occupied.some(q=>Math.abs(q[0]-xx)<29&&Math.abs(q[1]-yy)<18);j++)yy-=19;
-occupied.push([xx,yy]);ctx.beginPath();ctx.moveTo(p[0],p[1]+4);ctx.lineTo(xx,yy);ctx.strokeStyle='#33576585';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle=A.sensors[i]?'#087b68':'#21495ce8';ctx.beginPath();ctx.roundRect(xx-w/2,yy-h/2,w,h,4);ctx.fill();ctx.fillStyle='white';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('S'+(i+1),xx,yy+.5)}
-}
-}
-function shadeHex(h,k){let n=parseInt(h.slice(1),16);return '#'+[n>>16,n>>8&255,n&255].map(x=>Math.round(x*k).toString(16).padStart(2,'0')).join('')}
-let uiClock=0;
-function frame(now){
-let dt=Math.min(.10,(now-last)/1000);last=now;
-if(rotateAuto)yaw+=dt*.28;
-if(running&&!fault){
-let d=dt*speed,a=getState();t=Math.min(38,t+d);
-if(a.belt&&injected!==0)beltTravel+=d*45;
-if(a.wash)washAngle+=d*6;
-if(a.brush)brushAngle+=d*3.5;
-if(a.dry)fanAngle+=d*13;
-let limits=[2,11.8,13.9,24.2];
-if(injected>=0&&t>=limits[injected]){t=limits[injected];fault=faultNames[injected];running=false}
-if(t>=38){running=false;if(valid)count++}
-}
-if(now-uiClock>70){updateUI();uiClock=now}
-draw();requestAnimationFrame(frame)
-}
-updateUI();requestAnimationFrame(frame);
-</script>
-</body>
-</html>
+let last=performance.now(),prev='',stamp=0;
+function frame(now){tick(Math.min(.2,(now-last)/1000)*Number($('speed').value));last=now;let id=[W,H,rot,el,zoom,fx,t,run,tab,err,$('tags').checked,test].join();if(id!==prev){draw();prev=id}if(now-stamp>65){ui();stamp=now}requestAnimationFrame(frame)}
+ui();requestAnimationFrame(frame)
+</script></html>
